@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop - DataMark Technologies</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.69.1/dist/umd/supabase.js"></script>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar"><div class="container">
+  <div class="topbar-left"><span><img class="inline-icon" src="images/icon-phone.svg" alt="Phone">+266-22-51-84</span><span><img class="inline-icon" src="images/icon-email.svg" alt="Email">info@datamark.co.ls</span></div>
+  <div class="topbar-right"><a href="auth.html">My Account</a><a href="orders.html">Track Order</a></div>
+</div></div>
+
+<!-- HEADER -->
+<header class="header"><div class="container">
+  <a class="logo" href="index.html">DataMark<span>.</span></a>
+  <div class="search-bar">
+    <select id="catSelect"><option>All Categories</option><option>Laptops</option><option>Smartphones</option><option>Cameras</option><option>Accessories</option><option>Web Hosting</option></select>
+    <input id="searchInput" type="text" placeholder="Search products...">
+    <button onclick="applySearch()">Search</button>
+  </div>
+  <div class="header-actions">
+    <div class="header-icon" onclick="openCartDrawer()">
+      <img class="inline-icon" src="images/icon-cart.svg" alt="Cart"><span class="label">Cart</span>
+      <span class="cart-badge" style="display:none">0</span>
+    </div>
+  </div>
+</div></header>
+
+<!-- NAVBAR -->
+<nav class="navbar"><div class="container">
+  <a class="nav-link" href="index.html">Home</a>
+  <a class="nav-link" href="shop.html">Hot Deals</a>
+  <a class="nav-link active" href="shop.html">Shop</a>
+  <a class="nav-link" href="shop.html?cat=Laptops">Laptops</a>
+  <a class="nav-link" href="shop.html?cat=Smartphones">Smartphones</a>
+  <a class="nav-link" href="shop.html?cat=Cameras">Cameras</a>
+  <a class="nav-link" href="shop.html?cat=Accessories">Accessories</a>
+  <a class="nav-link" href="shop.html?cat=Web+Hosting">Web Hosting</a>
+</div></nav>
+
+<!-- CART DRAWER -->
+<div class="page-overlay" id="pageOverlay"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-drawer-header">Your Cart (<span id="cartDrawerCount">0</span>)
+    <button onclick="closeCartDrawer()" style="background:none;border:none;width:30px;height:30px;cursor:pointer;color:#666">
+      <img src="images/icon-close.svg" alt="Close" style="width:18px;height:18px;vertical-align:middle">
+    </button>
+  </div>
+  <div class="cart-drawer-body" id="cartDrawerBody"></div>
+  <div class="cart-drawer-footer" id="cartDrawerFooter" style="display:none"></div>
+</div>
+
+<!-- QUICK VIEW MODAL -->
+<div class="modal-overlay" id="quickViewModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">Quick View <button class="modal-close" onclick="closeModal()"><img src="images/icon-close.svg" alt="Close" style="width:18px;height:18px;vertical-align:middle"></button></div>
+    <div class="modal-body" id="quickViewBody"></div>
+  </div>
+</div>
+
+<div class="container">
+  <!-- BREADCRUMB -->
+  <div class="breadcrumb">
+    <a href="index.html">Home</a><span class="breadcrumb-sep">›</span>
+    <span id="breadCat">Shop</span>
+  </div>
+
+  <div class="shop-layout">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-card">
+        <div class="sidebar-title">Categories</div>
+        <div class="sidebar-item active" id="cat-All" onclick="setCat('All')"><span>All Products</span><span class="sidebar-count" id="cnt-All">0</span></div>
+        <div class="sidebar-item" id="cat-Laptops" onclick="setCat('Laptops')"><span><img class="inline-icon" src="images/icon-laptop.svg" alt="Laptops">Laptops</span><span class="sidebar-count" id="cnt-Laptops">0</span></div>
+        <div class="sidebar-item" id="cat-Smartphones" onclick="setCat('Smartphones')"><span><img class="inline-icon" src="images/icon-phone.svg" alt="Smartphones">Smartphones</span><span class="sidebar-count" id="cnt-Smartphones">0</span></div>
+        <div class="sidebar-item" id="cat-Cameras" onclick="setCat('Cameras')"><span><img class="inline-icon" src="images/icon-camera.svg" alt="Cameras">Cameras</span><span class="sidebar-count" id="cnt-Cameras">0</span></div>
+        <div class="sidebar-item" id="cat-Accessories" onclick="setCat('Accessories')"><span><img class="inline-icon" src="images/icon-headphones.svg" alt="Accessories">Accessories</span><span class="sidebar-count" id="cnt-Accessories">0</span></div>
+        <div class="sidebar-item" id="cat-Web Hosting" onclick="setCat('Web Hosting')"><span><img class="inline-icon" src="images/icon-world.svg" alt="Web Hosting">Web Hosting</span><span class="sidebar-count" id="cnt-Web Hosting">0</span></div>
+      </div>
+
+      <div class="sidebar-card">
+        <div class="sidebar-title">Price Range</div>
+        <div style="font-size:13px;color:var(--gray);margin-bottom:8px">Up to M <span id="priceDisplay">2200</span></div>
+        <input type="range" min="10" max="2200" step="50" value="2200" id="priceRange" oninput="setPrice(+this.value)">
+      </div>
+
+      <div class="sidebar-card">
+        <div class="sidebar-title">Sort By</div>
+        <div class="sidebar-item active" id="sort-default" onclick="setSort('default')">Default</div>
+        <div class="sidebar-item" id="sort-price-asc" onclick="setSort('price-asc')">Price: Low → High</div>
+        <div class="sidebar-item" id="sort-price-desc" onclick="setSort('price-desc')">Price: High → Low</div>
+        <div class="sidebar-item" id="sort-rating" onclick="setSort('rating')">Top Rated</div>
+        <div class="sidebar-item" id="sort-newest" onclick="setSort('newest')">Newest First</div>
+      </div>
+
+      <div class="sidebar-card">
+        <div class="sidebar-title">Rating</div>
+        <div class="sidebar-item" onclick="setSort('rating')">⭐⭐⭐⭐⭐ 5 Star</div>
+        <div class="sidebar-item" onclick="setSort('rating')">⭐⭐⭐⭐ 4 Star & Up</div>
+        <div class="sidebar-item" onclick="setSort('rating')">⭐⭐⭐ 3 Star & Up</div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div>
+      <div class="toolbar">
+        <span style="font-size:14px;color:var(--gray)"><strong id="resultCount" style="color:var(--dark)">0</strong> products found</span>
+        <div class="toolbar-pills" id="catPills">
+          <span class="pill active" onclick="setCat('All',this)">All</span>
+          <span class="pill" onclick="setCat('Laptops',this)">Laptops</span>
+          <span class="pill" onclick="setCat('Smartphones',this)">Smartphones</span>
+          <span class="pill" onclick="setCat('Cameras',this)">Cameras</span>
+          <span class="pill" onclick="setCat('Accessories',this)">Accessories</span>
+          <span class="pill" onclick="setCat('Web Hosting',this)">Hosting</span>
+        </div>
+      </div>
+
+      <div class="products-grid products-grid-3" id="productsGrid">
+        <div class="loading" style="grid-column:1/-1"><div class="spinner"></div>Loading products...</div>
+      </div>
+
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer"><div class="container">
+  <div class="footer-grid">
+    <div><div class="footer-logo">DataMark<span>.</span></div><p class="footer-desc">Computers, ICT & Web Hosting in Lesotho.</p></div>
+    <div><p class="footer-title">Shop</p><a class="footer-link" href="shop.html?cat=Laptops">Laptops</a><a class="footer-link" href="shop.html?cat=Smartphones">Smartphones</a><a class="footer-link" href="shop.html?cat=Cameras">Cameras</a></div>
+    <div><p class="footer-title">Support</p><a class="footer-link" href="orders.html">Track Order</a><a class="footer-link" href="#">Returns</a><a class="footer-link" href="#">FAQ</a></div>
+    <div><p class="footer-title">Company</p><a class="footer-link" href="#">About</a><a class="footer-link" href="admin/index.html">Admin</a></div>
+  </div>
+  <div class="footer-bottom">© 2026 DataMark Technologies. All rights reserved.</div>
+</div></footer>
+
+<script src="js/config.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/shop.js"></script>
+<script src="js/cart.js"></script>
+<script>
+const DEMO = [
+  {id:1,name:'ProBook Laptop 15"',category:'Laptops',price:980,old_price:1200,rating:5,emoji:'💻',tag:'NEW',description:'Intel Core i7, 16GB RAM, 512GB SSD'},
+  {id:2,name:'Galaxy Tab Pro',category:'Smartphones',price:650,old_price:null,rating:4,emoji:'📱',tag:null,description:'10.5" AMOLED, 8GB RAM, Android 14'},
+  {id:3,name:'Studio Headphones X',category:'Accessories',price:280,old_price:null,rating:5,emoji:'🎧',tag:null,description:'ANC, 40hr battery, Bluetooth 5.3'},
+  {id:4,name:'UltraSharp 27" Monitor',category:'Laptops',price:450,old_price:550,rating:5,emoji:'🖥️',tag:'NEW',description:'4K IPS, 144Hz, USB-C hub'},
+  {id:5,name:'Mirrorless Camera A7',category:'Cameras',price:1200,old_price:1400,rating:4,emoji:'📷',tag:null,description:'24MP Full-Frame, 4K video, Wi-Fi'},
+  {id:6,name:'Wireless Mouse Pro',category:'Accessories',price:89,old_price:null,rating:4,emoji:'🖱️',tag:null,description:'Ergonomic, 3000 DPI, 6-month battery'},
+  {id:7,name:'iPhone 16 Pro',category:'Smartphones',price:1099,old_price:null,rating:5,emoji:'📱',tag:'NEW',description:'A18 Pro chip, 48MP, 6.3"'},
+  {id:8,name:'Mechanical Keyboard',category:'Accessories',price:145,old_price:180,rating:4,emoji:'⌨️',tag:null,description:'Cherry MX Blue, RGB backlit'},
+  {id:9,name:'Drone X Pro 4K',category:'Cameras',price:799,old_price:999,rating:5,emoji:'🚁',tag:null,description:'4K camera, 30min flight, GPS hold'},
+  {id:10,name:'Web Hosting Business',category:'Web Hosting',price:29.99,old_price:null,rating:5,emoji:'🌐',tag:'POPULAR',description:'100GB SSD, Unlimited bandwidth, SSL'},
+  {id:11,name:'SSD External 2TB',category:'Accessories',price:159,old_price:199,rating:4,emoji:'💾',tag:null,description:'USB-C, 1050MB/s read, portable'},
+  {id:12,name:'Smart Watch Series 9',category:'Smartphones',price:399,old_price:null,rating:5,emoji:'⌚',tag:'NEW',description:'Health tracking, GPS, 18hr battery'},
+  {id:13,name:'Gaming PC Tower',category:'Laptops',price:1850,old_price:2200,rating:5,emoji:'🖥️',tag:'NEW',description:'RTX 4080, i9-14900K, 32GB DDR5'},
+  {id:14,name:'Action Camera 4K',category:'Cameras',price:320,old_price:399,rating:4,emoji:'📹',tag:null,description:'Waterproof, 60fps 4K, Wi-Fi'},
+  {id:15,name:'Web Hosting Starter',category:'Web Hosting',price:9.99,old_price:null,rating:4,emoji:'🌐',tag:null,description:'10GB SSD, 5 email accounts, SSL'},
+  {id:16,name:'USB-C Hub 10-in-1',category:'Accessories',price:65,old_price:89,rating:4,emoji:'🔌',tag:null,description:'HDMI 4K, SD card, 100W PD'},
+  {id:17,name:'Samsung Galaxy S25',category:'Smartphones',price:899,old_price:null,rating:5,emoji:'📱',tag:'NEW',description:'Snapdragon 8 Elite, 200MP camera'},
+  {id:18,name:'Laptop Stand Pro',category:'Accessories',price:49,old_price:69,rating:4,emoji:'🗜️',tag:null,description:'Adjustable aluminum, fits 10-17"'},
+  {id:19,name:'Canon EOS R8',category:'Cameras',price:1350,old_price:1600,rating:5,emoji:'📷',tag:null,description:'24.2MP, 4K 60fps, IBIS'},
+  {id:20,name:'Web Hosting Pro',category:'Web Hosting',price:49.99,old_price:null,rating:5,emoji:'🌐',tag:'POPULAR',description:'250GB SSD, 10 sites, daily backup'},
+];
+
+let currentCat = 'All', currentSort = 'default', currentMax = 2200, currentSearch = '';
+const PAGE_SIZE = 9;
+let currentPage = 1;
+
+async function init() {
+  const params = new URLSearchParams(location.search);
+  if (params.get('cat')) { currentCat = params.get('cat'); }
+  if (params.get('q')) { currentSearch = params.get('q'); if (document.getElementById('searchInput')) document.getElementById('searchInput').value = currentSearch; }
+  let products = window.PRODUCT_CATALOG || [];
+  if (!products.length && isSupabaseConfigured()) {
+    try { products = await Shop.loadProducts(); } catch (err) { console.error('Supabase load failed', err); }
+  }
+  if (!products.length) products = window.PRODUCT_CATALOG || DEMO;
+  Shop.products = products;
+  updateCounts();
+  render();
+  highlightCat();
+}
+
+function updateCounts() {
+  const cats = ['All','Laptops','Smartphones','Cameras','Accessories','Web Hosting'];
+  cats.forEach(c => {
+    const el = document.getElementById('cnt-' + c);
+    if (el) {
+      const count = c === 'All' ? Shop.products.length : Shop.products.filter(p => p.category === c).length;
+      el.textContent = count;
+    }
+  });
+}
+
+function highlightCat() {
+  document.querySelectorAll('.sidebar-item').forEach(i => i.classList.remove('active'));
+  const el = document.getElementById('cat-' + currentCat);
+  if(el) el.classList.add('active');
+  document.querySelectorAll('#catPills .pill').forEach(p => {
+    p.classList.toggle('active', p.textContent.trim().replace('Hosting','Web Hosting') === currentCat || (currentCat==='Web Hosting' && p.textContent.trim()==='Hosting'));
+  });
+  document.getElementById('breadCat').textContent = currentCat === 'All' ? 'All Products' : currentCat;
+}
+
+function filtered() {
+  return Shop.products.filter(p => {
+    const catOk = currentCat === 'All' || p.category === currentCat;
+    const q = currentSearch.toLowerCase();
+    const searchOk = !q || p.name.toLowerCase().includes(q) || (p.description || '').toLowerCase().includes(q);
+    const priceOk = p.price <= currentMax;
+    return catOk && searchOk && priceOk;
+  }).sort((a,b) => {
+    if(currentSort === 'price-asc') return a.price - b.price;
+    if(currentSort === 'price-desc') return b.price - a.price;
+    if(currentSort === 'rating') return b.rating - a.rating;
+    return 0;
+  });
+}
+
+function render() {
+  const list = filtered();
+  const total = list.length;
+  document.getElementById('resultCount').textContent = total;
+  const start = (currentPage-1)*PAGE_SIZE, end = start+PAGE_SIZE;
+  const page = list.slice(start, end);
+  const grid = document.getElementById('productsGrid');
+  grid.innerHTML = page.length ? page.map(p => Shop.renderCard(p)).join('') : '<div class="empty-state" style="grid-column:1/-1"><div class="empty-state-icon"><img class="inline-icon" src="images/icon-search.svg" alt="No products" style="margin-right:0"></div><div class="empty-state-title">No products found</div><div class="empty-state-sub">Try a different search or category</div></div>';
+  renderPagination(total);
+}
+
+function renderPagination(total) {
+  const pages = Math.ceil(total / PAGE_SIZE);
+  const pg = document.getElementById('pagination');
+  if(pages <= 1) { pg.innerHTML = ''; return; }
+  pg.innerHTML = Array.from({length:pages},(_,i)=>`<button class="page-btn ${i+1===currentPage?'active':''}" onclick="goPage(${i+1})">${i+1}</button>`).join('');
+}
+
+function goPage(n) { currentPage = n; render(); window.scrollTo(0,0); }
+function setCat(cat, el) {
+  currentCat = cat; currentPage = 1;
+  if(el) { document.querySelectorAll('#catPills .pill').forEach(p=>p.classList.remove('active')); el.classList.add('active'); }
+  highlightCat(); render();
+}
+function setSort(s) {
+  currentSort = s; currentPage = 1;
+  document.querySelectorAll('[id^="sort-"]').forEach(i=>i.classList.remove('active'));
+  const el = document.getElementById('sort-'+s);
+  if(el) el.classList.add('active');
+  render();
+}
+function setPrice(v) { currentMax = v; document.getElementById('priceDisplay').textContent = v; currentPage=1; render(); }
+function applySearch() { currentSearch = document.getElementById('searchInput').value; currentPage=1; render(); }
+document.addEventListener('DOMContentLoaded', ()=>{
+  document.getElementById('searchInput').addEventListener('keydown', e => { if(e.key==='Enter') applySearch(); });
+});
+init();
+</script>
+</body>
+</html>

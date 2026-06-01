@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Wishlist - DataMark Technologies</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.69.1/dist/umd/supabase.js"></script>
+</head>
+<body>
+<div class="topbar"><div class="container">
+  <div class="topbar-left"><span><img class="inline-icon" src="images/icon-phone.svg" alt="Phone">+266-22-51-84</span><span><img class="inline-icon" src="images/icon-email.svg" alt="Email">info@datamark.co.ls</span></div>
+  <div class="topbar-right"><a href="auth.html">My Account</a><a href="orders.html">Track Order</a></div>
+</div></div>
+
+<header class="header"><div class="container">
+  <a class="logo" href="index.html">DataMark<span>.</span></a>
+  <div class="search-bar">
+    <input type="text" placeholder="Search products..." id="searchInput">
+    <button onclick="location.href='shop.html?q='+document.getElementById('searchInput').value">Search</button>
+  </div>
+  <div class="header-actions">
+    <a class="header-icon" href="wishlist.html" style="color:var(--primary)"><img class="inline-icon" src="images/icon-heart.svg" alt="Wishlist"><span class="label">Wishlist</span></a>
+    <div class="header-icon" onclick="openCartDrawer()">
+      <img class="inline-icon" src="images/icon-cart.svg" alt="Cart"><span class="label">Cart</span>
+      <span class="cart-badge" style="display:none">0</span>
+    </div>
+  </div>
+</div></header>
+
+<nav class="navbar"><div class="container">
+  <a class="nav-link" href="index.html">Home</a>
+  <a class="nav-link" href="shop.html">Shop</a>
+  <a class="nav-link active" href="wishlist.html">Wishlist</a>
+</div></nav>
+
+<div class="page-overlay" id="pageOverlay"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-drawer-header">Your Cart (<span id="cartDrawerCount">0</span>)
+    <button onclick="closeCartDrawer()" style="background:none;border:none;width:30px;height:30px;cursor:pointer;color:#666;display:flex;align-items:center;justify-content:center">
+      <img src="images/icon-close.svg" alt="Close" style="width:16px;height:16px">
+    </button>
+  </div>
+  <div class="cart-drawer-body" id="cartDrawerBody"></div>
+  <div class="cart-drawer-footer" id="cartDrawerFooter" style="display:none"></div>
+</div>
+
+<div class="container" style="padding:28px 20px">
+  <div class="breadcrumb"><a href="index.html">Home</a><span class="breadcrumb-sep">›</span><span>My Wishlist</span></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+    <h2 style="font-size:20px;font-weight:800">My Wishlist (<span id="wishCount">0</span>)</h2>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-outline btn-sm" onclick="addAllToCart()"><img class="inline-icon" src="images/icon-cart.svg" alt="Add all">Add All to Cart</button>
+      <button class="btn btn-outline btn-sm" onclick="clearWishlist()" style="color:var(--danger);border-color:var(--danger)"><img class="inline-icon" src="images/icon-close.svg" alt="Clear">Clear All</button>
+    </div>
+  </div>
+  <div class="products-grid" id="wishlistGrid"></div>
+</div>
+
+<footer class="footer"><div class="container">
+  <div class="footer-bottom">© 2026 DataMark Technologies. All rights reserved.</div>
+</div></footer>
+
+<script src="js/config.js"></script>
+<script src="js/shop.js"></script>
+<script src="js/cart.js"></script>
+<script>
+const DEMO = [
+  {id:1,name:'ProBook Laptop 15"',category:'Laptops',price:980,old_price:1200,rating:5,emoji:'💻',tag:'NEW',description:'Intel Core i7, 16GB RAM, 512GB SSD'},
+  {id:2,name:'Galaxy Tab Pro',category:'Smartphones',price:650,old_price:null,rating:4,emoji:'📱',tag:null,description:'10.5" AMOLED, 8GB RAM, Android 14'},
+  {id:3,name:'Studio Headphones X',category:'Accessories',price:280,old_price:null,rating:5,emoji:'🎧',tag:null,description:'ANC, 40hr battery, Bluetooth 5.3'},
+  {id:4,name:'UltraSharp 27" Monitor',category:'Laptops',price:450,old_price:550,rating:5,emoji:'🖥️',tag:'NEW',description:'4K IPS, 144Hz, USB-C hub'},
+  {id:5,name:'Mirrorless Camera A7',category:'Cameras',price:1200,old_price:1400,rating:4,emoji:'📷',tag:null,description:'24MP Full-Frame, 4K video, Wi-Fi'},
+  {id:6,name:'Wireless Mouse Pro',category:'Accessories',price:89,old_price:null,rating:4,emoji:'🖱️',tag:null,description:'Ergonomic, 3000 DPI, 6-month battery'},
+  {id:7,name:'iPhone 16 Pro',category:'Smartphones',price:1099,old_price:null,rating:5,emoji:'📱',tag:'NEW',description:'A18 Pro chip, 48MP, 6.3"'},
+  {id:8,name:'Mechanical Keyboard',category:'Accessories',price:145,old_price:180,rating:4,emoji:'⌨️',tag:null,description:'Cherry MX Blue, RGB, TKL layout'},
+  {id:9,name:'Drone X Pro 4K',category:'Cameras',price:799,old_price:999,rating:5,emoji:'🚁',tag:null,description:'4K camera, 30min flight, GPS'},
+  {id:10,name:'Web Hosting Business',category:'Web Hosting',price:29.99,old_price:null,rating:5,emoji:'🌐',tag:'POPULAR',description:'100GB SSD, Unlimited bandwidth, SSL'},
+  {id:11,name:'SSD External 2TB',category:'Accessories',price:159,old_price:199,rating:4,emoji:'💾',tag:null,description:'USB-C, 1050MB/s, portable'},
+  {id:12,name:'Smart Watch Series 9',category:'Smartphones',price:399,old_price:null,rating:5,emoji:'⌚',tag:'NEW',description:'Health tracking, GPS, 18hr battery'},
+  {id:13,name:'Gaming PC Tower',category:'Laptops',price:1850,old_price:2200,rating:5,emoji:'🖥️',tag:'NEW',description:'RTX 4080, i9-14900K, 32GB DDR5'},
+  {id:14,name:'Action Camera 4K',category:'Cameras',price:320,old_price:399,rating:4,emoji:'📹',tag:null,description:'Waterproof, 60fps 4K, Wi-Fi'},
+  {id:15,name:'Web Hosting Starter',category:'Web Hosting',price:9.99,old_price:null,rating:4,emoji:'🌐',tag:null,description:'10GB SSD, 5 email accounts, SSL'},
+  {id:16,name:'USB-C Hub 10-in-1',category:'Accessories',price:65,old_price:89,rating:4,emoji:'🔌',tag:null,description:'HDMI 4K, SD card, 100W PD'},
+];
+
+let wishlist = JSON.parse(localStorage.getItem('dm_wishlist') || '[]');
+
+function renderWishlist() {
+  const items = DEMO.filter(p => wishlist.includes(p.id));
+  document.getElementById('wishCount').textContent = items.length;
+  const grid = document.getElementById('wishlistGrid');
+  if(!items.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <div class="empty-state-icon"><img class="inline-icon" src="images/icon-heart.svg" alt="Wishlist" style="margin-right:0"></div>
+      <div class="empty-state-title">Your wishlist is empty</div>
+      <div class="empty-state-sub">Save items you love to your wishlist and buy them later.</div>
+      <a class="btn btn-primary" href="shop.html">Browse Products</a>
+    </div>`;
+    return;
+  }
+  grid.innerHTML = items.map(p => {
+    const d = p.old_price ? Math.round((1-p.price/p.old_price)*100) : null;
+    return `<div class="product-card fade-in">
+      <div class="product-card-img">
+        ${d?`<span class="product-badge">-${d}%</span>`:''}
+        ${p.tag?`<span class="product-tag" style="top:${d?34:10}px;left:10px">${p.tag}</span>`:''}
+        <img src="images/placeholder.svg" alt="${p.category}">
+      </div>
+      <div class="product-card-body">
+        <p class="product-category">${p.category}</p>
+        <p class="product-name">${p.name}</p>
+        <p class="product-desc">${p.description}</p>
+        <div class="product-stars">${'★'.repeat(Math.round(p.rating))}${'☆'.repeat(5-Math.round(p.rating))}</div>
+        <div class="product-price">
+          <span class="product-price-current">${formatPrice(p.price)}</span>
+          ${p.old_price?`<span class="product-price-old">${formatPrice(p.old_price)}</span>`:''}
+        </div>
+      </div>
+      <div class="product-card-footer">
+        <button onclick="removeFromWishlist(${p.id})" class="wish-btn active" title="Remove from wishlist"><img src="images/icon-heart.svg" alt="Remove" style="width:18px;height:18px"></button>
+        <button class="btn btn-primary btn-sm" onclick="addToCart(${JSON.stringify(p).replace(/"/g,'&quot;')})">Add to Cart</button>
+        <a href="product.html?id=${p.id}" style="color:#bbb;font-size:14px"><img src="images/icon-search.svg" alt="View" style="width:18px;height:18px"></a>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function removeFromWishlist(id) {
+  wishlist = wishlist.filter(x => x !== id);
+  localStorage.setItem('dm_wishlist', JSON.stringify(wishlist));
+  showToast('Removed from wishlist');
+  renderWishlist();
+}
+
+function addAllToCart() {
+  const items = DEMO.filter(p => wishlist.includes(p.id));
+  items.forEach(p => addToCart(p));
+  showToast(`${items.length} items added to cart!`);
+  openCartDrawer();
+}
+
+function clearWishlist() {
+  if(!confirm('Clear your entire wishlist?')) return;
+  wishlist = [];
+  localStorage.setItem('dm_wishlist', JSON.stringify(wishlist));
+  renderWishlist();
+  showToast('Wishlist cleared');
+}
+
+function openCartDrawer() {
+  Cart.load(); Cart.render();
+  document.getElementById('cartDrawer').classList.add('open');
+  document.getElementById('pageOverlay').classList.add('show');
+}
+function closeCartDrawer() {
+  document.getElementById('cartDrawer').classList.remove('open');
+  document.getElementById('pageOverlay').classList.remove('show');
+}
+
+document.addEventListener('DOMContentLoaded', () => { renderWishlist(); updateCartBadge(); });
+</script>
+</body>
+</html>

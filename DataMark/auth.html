@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login / Register - DataMark Technologies</title>
+  <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+<div class="topbar"><div class="container">
+  <div class="topbar-left"><img class="inline-icon" src="images/icon-phone.svg" alt="Phone">+266-22-51-84<span><img class="inline-icon" src="images/icon-email.svg" alt="Email">info@datamark.co.ls</span></div>
+  <div class="topbar-right"><a href="index.html"><img class="inline-icon" src="images/icon-back.svg" alt="Back">Back to Shop</a></div>
+</div></div>
+
+<header class="header"><div class="container">
+  <a class="logo" href="index.html">DataMark<span>.</span></a>
+</div></header>
+
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div style="text-align:center;margin-bottom:20px">
+      <div style="margin-bottom:10px"><img class="hero-card-icon" src="images/icon-lock.svg" alt="Secure"></div>
+      <h2 class="auth-title">DataMark Account</h2>
+      <p class="auth-sub">Sign in or create an account to continue</p>
+    </div>
+
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Sign In</div>
+      <div class="auth-tab" id="tabRegister" onclick="switchTab('register')">Create Account</div>
+    </div>
+
+    <!-- LOGIN PANEL -->
+    <div id="loginPanel">
+      <div id="loginMsg" style="display:none;padding:10px 14px;border-radius:6px;margin-bottom:14px;font-size:13px;font-weight:500;border:1px solid"></div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input class="form-control" id="loginEmail" type="email" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-control" id="loginPassword" type="password" placeholder="••••••••">
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
+          <input type="checkbox" style="accent-color:var(--primary)"> Remember me
+        </label>
+        <a href="#" style="color:var(--primary);font-size:13px;text-decoration:none" onclick="forgotPassword();return false">Forgot password?</a>
+      </div>
+      <button type="button" class="btn btn-primary btn-block" id="loginBtn" onclick="doLogin()">Sign In</button>
+      <div style="text-align:center;margin-top:16px;font-size:13px;color:var(--gray)">
+        Don't have an account? <span style="color:var(--primary);cursor:pointer;font-weight:600" onclick="switchTab('register')">Register Now</span>
+      </div>
+    </div>
+
+    <!-- REGISTER PANEL -->
+    <div id="registerPanel" style="display:none">
+      <div id="regMsg" style="display:none;padding:10px 14px;border-radius:6px;margin-bottom:14px;font-size:13px;font-weight:500;border:1px solid"></div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          <input class="form-control" id="regFirst" placeholder="First name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          <input class="form-control" id="regLast" placeholder="Last name">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input class="form-control" id="regEmail" type="email" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Phone Number</label>
+        <input class="form-control" id="regPhone" placeholder="+266 xxxx xxxx">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-control" id="regPassword" type="password" placeholder="Min. 6 characters" oninput="updatePasswordHint()">
+        <div id="passwordHint" style="font-size:12px;margin-top:4px;color:#888">Use at least 6 characters.</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Confirm Password</label>
+        <input class="form-control" id="regConfirm" type="password" placeholder="Repeat password">
+      </div>
+      <div style="margin-bottom:16px">
+        <label style="display:flex;align-items:flex-start;gap:8px;font-size:13px;cursor:pointer">
+          <input type="checkbox" id="agreeTerms" style="accent-color:var(--primary);margin-top:2px">
+          <span>I agree to the <a href="#" style="color:var(--primary);text-decoration:none">Terms of Service</a> and <a href="#" style="color:var(--primary);text-decoration:none">Privacy Policy</a></span>
+        </label>
+      </div>
+      <button type="button" class="btn btn-primary btn-block" id="regBtn" onclick="doRegister()">Create Account</button>
+      <div style="text-align:center;margin-top:16px;font-size:13px;color:var(--gray)">
+        Already have an account? <span style="color:var(--primary);cursor:pointer;font-weight:600" onclick="switchTab('login')">Sign In</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer"><div class="container">
+  <div class="footer-bottom">© 2026 DataMark Technologies. All rights reserved.</div>
+</div></footer>
+
+<script>
+// ── Helpers ──────────────────────────────────────────
+function switchTab(tab) {
+  document.getElementById('loginPanel').style.display    = tab === 'login'    ? 'block' : 'none';
+  document.getElementById('registerPanel').style.display = tab === 'register' ? 'block' : 'none';
+  document.getElementById('tabLogin').classList.toggle('active',    tab === 'login');
+  document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+}
+
+function showMsg(id, msg, type) {
+  var colors = { success: { bg:'#d1fae5', text:'#065f46', border:'#6ee7b7' },
+                 warning: { bg:'#fef3c7', text:'#92400e', border:'#fcd34d' },
+                 danger:  { bg:'#fee2e2', text:'#991b1b', border:'#fca5a5' },
+                 info:    { bg:'#dbeafe', text:'#1e40af', border:'#93c5fd' } };
+  var c = colors[type] || colors.info;
+  var el = document.getElementById(id);
+  el.style.background = c.bg;
+  el.style.color = c.text;
+  el.style.borderColor = c.border;
+  el.textContent = msg;
+  el.style.display = 'block';
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function updatePasswordHint() {
+  var pwd = document.getElementById('regPassword').value;
+  var hint = document.getElementById('passwordHint');
+  if (!pwd)          { hint.textContent = 'Use at least 6 characters.'; hint.style.color = '#888'; return; }
+  if (pwd.length < 6){ hint.textContent = 'Too short — need at least 6 characters.'; hint.style.color = '#d97706'; return; }
+  hint.textContent = '✓ Good password!'; hint.style.color = '#15803d';
+}
+
+function showToast(msg, type) {
+  var existing = document.getElementById('dm-toast');
+  if (existing) existing.remove();
+  var t = document.createElement('div');
+  t.id = 'dm-toast';
+  t.style.cssText = 'position:fixed;top:20px;right:20px;z-index:99999;padding:12px 20px;border-radius:6px;font-size:14px;font-weight:600;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.2);background:' + (type === 'error' ? '#c62828' : '#0288d1');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(function(){ t.remove(); }, 3000);
+}
+
+// Init tab from URL ─────────────────────────────────
+if (new URLSearchParams(location.search).get('tab') === 'register') switchTab('register');
+</script>
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script>
+function authErrorMessage(err) {
+  var message = err && err.message ? err.message : String(err || '');
+
+  if (/failed to fetch|networkerror|load failed|supabase client library/i.test(message)) {
+    return 'Could not reach Supabase. Check your internet connection, Supabase project URL, and anon key in js/config.js.';
+  }
+
+  if (/Supabase URL project ref/i.test(message)) {
+    return message;
+  }
+
+  if (/row-level security|violates row-level security/i.test(message)) {
+    return 'Account was created, but the profile table blocked the save. Run supabase-auth-fix.sql in Supabase SQL Editor.';
+  }
+
+  if (/already registered|user already registered/i.test(message)) {
+    return 'This email is already registered. Please sign in instead.';
+  }
+
+  if (/email rate limit exceeded|rate limit/i.test(message)) {
+    return 'Supabase email limit reached. Wait a while before trying again, or disable email confirmations in Supabase Auth while testing.';
+  }
+
+  if (/invalid login credentials/i.test(message)) {
+    return 'Invalid email or password.';
+  }
+
+  return message || 'Something went wrong. Please try again.';
+}
+
+async function doLogin() {
+  var email = document.getElementById('loginEmail').value.trim();
+  var pwd = document.getElementById('loginPassword').value;
+
+  if (!email || !pwd) {
+    showMsg('loginMsg', 'Please fill in all fields.', 'warning');
+    return;
+  }
+
+  var btn = document.getElementById('loginBtn');
+  btn.textContent = 'Signing in...';
+  btn.disabled = true;
+
+  try {
+    await Auth.signIn(email, pwd);
+    showMsg('loginMsg', 'Welcome back! Redirecting...', 'success');
+    setTimeout(function(){ window.location.href = 'index.html'; }, 800);
+  } catch (err) {
+    showMsg('loginMsg', authErrorMessage(err), 'danger');
+    btn.textContent = 'Sign In';
+    btn.disabled = false;
+  }
+}
+
+async function doRegister() {
+  var first = document.getElementById('regFirst').value.trim();
+  var last = document.getElementById('regLast').value.trim();
+  var email = document.getElementById('regEmail').value.trim();
+  var phone = document.getElementById('regPhone').value.trim();
+  var pwd = document.getElementById('regPassword').value;
+  var confirm = document.getElementById('regConfirm').value;
+  var agreed = document.getElementById('agreeTerms').checked;
+
+  if (!first) { showMsg('regMsg', 'Please enter your first name.', 'warning'); return; }
+  if (!last) { showMsg('regMsg', 'Please enter your last name.', 'warning'); return; }
+  if (!email || !email.includes('@')) { showMsg('regMsg', 'Please enter a valid email address.', 'warning'); return; }
+  if (pwd.length < 6) { showMsg('regMsg', 'Password must be at least 6 characters.', 'warning'); return; }
+  if (pwd !== confirm) { showMsg('regMsg', 'Passwords do not match.', 'danger'); return; }
+  if (!agreed) { showMsg('regMsg', 'Please agree to the Terms of Service.', 'warning'); return; }
+
+  var btn = document.getElementById('regBtn');
+  btn.textContent = 'Creating account...';
+  btn.disabled = true;
+
+  try {
+    var data = await Auth.signUp(email, pwd, first + ' ' + last, phone);
+    if (data.session) {
+      showMsg('regMsg', 'Account created! Redirecting...', 'success');
+      setTimeout(function(){ window.location.href = 'index.html'; }, 800);
+    } else {
+      showMsg('regMsg', 'Account created! Check your email to verify, then sign in.', 'success');
+    }
+  } catch (err) {
+    showMsg('regMsg', authErrorMessage(err), 'danger');
+  }
+
+  btn.textContent = 'Create Account';
+  btn.disabled = false;
+}
+
+async function forgotPassword() {
+  var email = document.getElementById('loginEmail').value.trim();
+  if (!email) {
+    showMsg('loginMsg', 'Enter your email address first.', 'warning');
+    return;
+  }
+
+  try {
+    await Auth.resetPassword(email);
+    showMsg('loginMsg', 'Reset link sent. Check your email.', 'success');
+  } catch (err) {
+    showMsg('loginMsg', authErrorMessage(err), 'danger');
+  }
+}
+</script>
+</body>
+</html>

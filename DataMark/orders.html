@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Tracking - DataMark Technologies</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.69.1/dist/umd/supabase.js"></script>
+</head>
+<body>
+<div class="topbar"><div class="container">
+  <div class="topbar-left"><span><img class="inline-icon" src="images/icon-phone.svg" alt="Phone">+266-22-51-84</span><span><img class="inline-icon" src="images/icon-email.svg" alt="Email">info@datamark.co.ls</span></div>
+  <div class="topbar-right"><a href="auth.html">My Account</a><a href="index.html"><img class="inline-icon" src="images/icon-back.svg" alt="Home"> Home</a></div>
+</div></div>
+
+<header class="header"><div class="container">
+  <a class="logo" href="index.html">DataMark<span>.</span></a>
+  <div class="header-actions" style="margin-left:auto">
+    <div class="header-icon" onclick="window.location.href='cart.html'">
+      <img class="inline-icon" src="images/icon-cart.svg" alt="Cart"><span class="label">Cart</span>
+      <span class="cart-badge" style="display:none">0</span>
+    </div>
+  </div>
+</div></header>
+
+<nav class="navbar"><div class="container">
+  <a class="nav-link" href="index.html">Home</a>
+  <a class="nav-link" href="shop.html">Shop</a>
+  <a class="nav-link active" href="orders.html">My Orders</a>
+</div></nav>
+
+<div class="container" style="padding:28px 20px">
+  <div class="breadcrumb"><a href="index.html">Home</a><span class="breadcrumb-sep">›</span><span>Order Tracking</span></div>
+
+  <!-- TRACK SEARCH -->
+  <div class="card" style="margin-bottom:24px">
+    <div class="card-header"><img class="inline-icon" src="images/icon-search.svg" alt="Track"> Track Your Order</div>
+    <div class="card-body">
+      <div style="display:flex;gap:10px;max-width:480px">
+        <input class="form-control" id="trackInput" placeholder="Enter order number (e.g. DM-12345)">
+        <button class="btn btn-primary" onclick="trackOrder()">Track</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDER DETAIL (shown after tracking) -->
+  <div id="orderDetail" style="display:none;margin-bottom:24px">
+    <div style="display:grid;grid-template-columns:1fr 320px;gap:20px">
+      <div class="card">
+        <div class="card-header">
+          Order <span id="detailOrderId" style="color:var(--primary)"></span>
+          <span class="badge" id="detailStatus"></span>
+        </div>
+        <div class="card-body">
+          <div class="order-timeline" id="timeline"></div>
+          <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+            <div style="font-weight:700;font-size:13px;margin-bottom:12px">Items in this order</div>
+            <div id="detailItems"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="height:fit-content">
+        <div class="card-header">Delivery Info</div>
+        <div class="card-body" style="font-size:13px;color:var(--gray);line-height:1.9">
+          <div><strong style="color:var(--dark)">Estimated Delivery</strong><br>3-5 business days</div>
+          <div style="margin-top:12px"><strong style="color:var(--dark)">Shipping Method</strong><br>Standard Delivery</div>
+          <div style="margin-top:12px"><strong style="color:var(--dark)">Carrier</strong><br>DataMark Express</div>
+          <div style="margin-top:12px"><strong style="color:var(--dark)">Support</strong><br>info@datamark.co.ls</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MY ORDERS LIST -->
+  <div class="card">
+    <div class="card-header"><img class="inline-icon" src="images/icon-orders.svg" alt="Orders"> My Recent Orders</div>
+    <div class="card-body" id="ordersList">
+      <div class="loading"><div class="spinner"></div>Loading orders...</div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer"><div class="container">
+  <div class="footer-bottom">© 2026 DataMark Technologies. All rights reserved.</div>
+</div></footer>
+
+<script src="js/config.js"></script>
+<script>
+const STATUS_STEPS = [
+  { icon: 'icon-orders', label: 'Order Placed', sub: 'Your order has been received', done: true },
+  { icon: 'icon-check', label: 'Order Confirmed', sub: 'Payment verified, preparing order', done: true },
+  { icon: 'icon-package', label: 'Packed & Ready', sub: 'Items packed and ready for dispatch', done: true },
+  { icon: 'icon-truck', label: 'In Transit', sub: 'Your order is on the way', done: false },
+  { icon: 'icon-home', label: 'Delivered', sub: 'Estimated 3-5 business days', done: false },
+
+function trackOrder() {
+  const num = document.getElementById('trackInput').value.trim();
+  if(!num) { showToast('Enter an order number', 'error'); return; }
+  const orders = JSON.parse(localStorage.getItem('dm_orders') || '[]');
+  const order = orders.find(o => o.id === num) || {
+    id: num, status: 'Processing',
+    items: [{name:'Sample Product',emoji:'📦',price:99,qty:1,category:'General'}],
+    date: new Date().toISOString()
+  };
+  showOrderDetail(order);
+}
+
+function showOrderDetail(order) {
+  document.getElementById('orderDetail').style.display = 'block';
+  document.getElementById('detailOrderId').textContent = '#' + order.id;
+  const statusBadge = document.getElementById('detailStatus');
+  statusBadge.textContent = order.status;
+  statusBadge.className = 'badge badge-' + (order.status==='Delivered'?'success':order.status==='Processing'?'warning':'primary');
+
+  // Timeline
+  document.getElementById('timeline').innerHTML = STATUS_STEPS.map((s,i) => `
+    <div class="timeline-item">
+      <div class="timeline-icon ${s.done?'':'pending'}"><img src="images/${s.icon}.svg" alt="${s.label}" style="width:18px;height:18px"></div>
+      <div class="timeline-content">
+        <div class="timeline-title" style="color:${s.done?'var(--dark)':'var(--gray)'}">${s.label}</div>
+        <div class="timeline-sub">${s.sub}</div>
+      </div>
+    </div>
+    ${i < STATUS_STEPS.length-1 ? '<div class="timeline-line"></div>' : ''}`).join('');
+
+  // Items
+  document.getElementById('detailItems').innerHTML = (order.items||[]).map(item => `
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--border)">
+      <div style="width:40px;height:40px;border-radius:10px;overflow:hidden;background:var(--gray-light);display:flex;align-items:center;justify-content:center"><img src="${item.image||item.image_url||'images/placeholder.svg'}" alt="${item.name}" style="max-width:100%;max-height:100%;object-fit:contain"></div>
+      <div style="flex:1"><div style="font-weight:600;font-size:13px">${item.name}</div><div style="font-size:12px;color:var(--gray)">Qty: ${item.qty}</div></div>
+      <span style="color:var(--primary);font-weight:700">${formatPrice(item.price*item.qty)}</span>
+    </div>`).join('');
+
+  document.getElementById('orderDetail').scrollIntoView({behavior:'smooth'});
+}
+
+function loadOrders() {
+  const orders = JSON.parse(localStorage.getItem('dm_orders') || '[]');
+  const el = document.getElementById('ordersList');
+
+  if(!orders.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-state-icon"><img class="inline-icon" src="images/icon-package.svg" alt="No orders" style="width:30px;height:30px"></div><div class="empty-state-title">No orders yet</div><div class="empty-state-sub">Your order history will appear here after checkout.</div><a class="btn btn-primary" href="shop.html">Start Shopping</a></div>`;
+    return;
+  }
+
+  el.innerHTML = `<table class="table">
+    <thead><tr><th>Order ID</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>${orders.map(o => {
+      const total = (o.items||[]).reduce((s,i)=>s+i.price*i.qty,0);
+      const date = new Date(o.date).toLocaleDateString();
+      return `<tr>
+        <td style="color:var(--primary);font-weight:700">${o.id}</td>
+        <td>${date}</td>
+        <td>${(o.items||[]).length} item(s)</td>
+        <td style="font-weight:700">${formatPrice(total)}</td>
+        <td><span class="badge badge-warning">${o.status}</span></td>
+        <td><button class="btn btn-outline btn-sm" onclick="showOrderDetail(${JSON.stringify(o).replace(/"/g,'&quot;')})">Track</button></td>
+      </tr>`;
+    }).join('')}</tbody>
+  </table>`;
+}
+
+document.addEventListener('DOMContentLoaded', loadOrders);
+</script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account - DataMark Technologies</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.69.1/dist/umd/supabase.js"></script>
+</head>
+<body>
+<div class="topbar"><div class="container">
+  <div class="topbar-left"><span><img class="inline-icon" src="images/icon-phone.svg" alt="Phone">+266-22-51-84</span><span><img class="inline-icon" src="images/icon-email.svg" alt="Email">info@datamark.co.ls</span></div>
+  <div class="topbar-right"><span id="topbarName">My Account</span><a href="auth.html">Logout</a></div>
+</div></div>
+
+<header class="header"><div class="container">
+  <a class="logo" href="index.html">DataMark<span>.</span></a>
+  <div class="header-actions" style="margin-left:auto">
+    <a class="header-icon" href="wishlist.html"><img class="inline-icon" src="images/icon-heart.svg" alt="Wishlist"><span class="label">Wishlist</span></a>
+    <div class="header-icon" onclick="location.href='cart.html'">
+      <img class="inline-icon" src="images/icon-cart.svg" alt="Cart"><span class="label">Cart</span>
+      <span class="cart-badge" style="display:none">0</span>
+    </div>
+  </div>
+</div></header>
+
+<nav class="navbar"><div class="container">
+  <a class="nav-link" href="index.html">Home</a>
+  <a class="nav-link" href="shop.html">Shop</a>
+  <a class="nav-link active" href="profile.html">My Account</a>
+  <a class="nav-link" href="orders.html">My Orders</a>
+  <a class="nav-link" href="wishlist.html">Wishlist</a>
+</div></nav>
+
+<div class="container" style="padding:28px 20px">
+  <div class="breadcrumb"><a href="index.html">Home</a><span class="breadcrumb-sep">›</span><span>My Account</span></div>
+
+  <div style="display:grid;grid-template-columns:240px 1fr;gap:24px">
+    <!-- SIDEBAR -->
+    <aside>
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-body" style="text-align:center;padding:24px">
+          <div style="width:72px;height:72px;border-radius:50%;background:var(--primary-lighter);display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 12px"><img src="images/icon-user.svg" alt="Profile" style="width:34px;height:34px"></div>
+          <div style="font-weight:700;font-size:16px" id="profileName">Loading...</div>
+          <div style="font-size:12px;color:var(--gray)" id="profileEmail"></div>
+          <span class="badge badge-primary" style="margin-top:8px">Customer</span>
+        </div>
+      </div>
+      <div class="sidebar-card">
+        <div class="sidebar-item active" id="menu-profile" onclick="showPanel('profile',this)"><img class="inline-icon" src="images/icon-user.svg" alt="Profile"> My Profile</div>
+        <div class="sidebar-item" id="menu-orders" onclick="showPanel('orders',this)"><img class="inline-icon" src="images/icon-package.svg" alt="Orders"> My Orders</div>
+        <div class="sidebar-item" id="menu-address" onclick="showPanel('address',this)"><img class="inline-icon" src="images/icon-location.svg" alt="Addresses"> Addresses</div>
+        <div class="sidebar-item" id="menu-security" onclick="showPanel('security',this)"><img class="inline-icon" src="images/icon-lock.svg" alt="Security"> Security</div>
+        <div class="sidebar-item" id="menu-notif" onclick="showPanel('notif',this)"><img class="inline-icon" src="images/icon-chat.svg" alt="Notifications"> Notifications</div>
+        <div class="sidebar-item" style="color:var(--danger)" onclick="logout()"><img class="inline-icon" src="images/icon-close.svg" alt="Logout"> Logout</div>
+      </div>
+    </aside>
+
+    <!-- MAIN PANELS -->
+    <div>
+      <!-- PROFILE PANEL -->
+      <div id="panel-profile" class="card">
+        <div class="card-header"><img class="inline-icon" src="images/icon-user.svg" alt="Profile"> My Profile</div>
+        <div class="card-body">
+          <div class="alert alert-info">Keep your information up to date for faster checkout.</div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">First Name</label><input class="form-control" id="pFirst" placeholder="First name"></div>
+            <div class="form-group"><label class="form-label">Last Name</label><input class="form-control" id="pLast" placeholder="Last name"></div>
+          </div>
+          <div class="form-group"><label class="form-label">Email Address</label><input class="form-control" id="pEmail" type="email" placeholder="Email"></div>
+          <div class="form-group"><label class="form-label">Phone Number</label><input class="form-control" id="pPhone" placeholder="+266 xxxx xxxx"></div>
+          <div class="form-group"><label class="form-label">Date of Birth</label><input class="form-control" id="pDob" type="date"></div>
+          <div class="form-group"><label class="form-label">Gender</label>
+            <select class="form-control form-select"><option>Prefer not to say</option><option>Male</option><option>Female</option></select>
+          </div>
+          <button class="btn btn-primary" onclick="saveProfile()">Save Changes</button>
+        </div>
+      </div>
+
+      <!-- ORDERS PANEL -->
+      <div id="panel-orders" class="card" style="display:none">
+        <div class="card-header"><img class="inline-icon" src="images/icon-package.svg" alt="Orders"> My Orders</div>
+        <div class="card-body" id="profileOrders" style="padding:0"></div>
+      </div>
+
+      <!-- ADDRESS PANEL -->
+      <div id="panel-address" class="card" style="display:none">
+        <div class="card-header"><img class="inline-icon" src="images/icon-location.svg" alt="Addresses"> Saved Addresses <button class="btn btn-outline btn-sm" onclick="showToast('Add address feature active!')">+ Add New</button></div>
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+            <div style="border:2px solid var(--primary);border-radius:var(--radius);padding:16px;position:relative">
+              <span class="badge badge-primary" style="position:absolute;top:12px;right:12px">Default</span>
+              <div style="font-weight:700;margin-bottom:6px"><img class="inline-icon" src="images/icon-home.svg" alt="Home"> Home</div>
+              <div style="font-size:13px;color:var(--gray);line-height:1.7">Kingsway Road<br>Maseru 100<br>Lesotho<br>+266 5812 3456</div>
+              <div style="display:flex;gap:8px;margin-top:12px">
+                <button class="btn btn-outline btn-sm">Edit</button>
+                <button class="btn btn-sm" style="background:var(--gray-light);color:var(--gray)">Delete</button>
+              </div>
+            </div>
+            <div style="border:1.5px dashed var(--border);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;color:var(--gray)" onclick="showToast('Add address feature active!')">
+              <span style="font-size:32px;margin-bottom:8px">+</span>
+              <span style="font-size:13px;font-weight:600">Add New Address</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECURITY PANEL -->
+      <div id="panel-security" class="card" style="display:none">
+        <div class="card-header"><img class="inline-icon" src="images/icon-lock.svg" alt="Security"> Security Settings</div>
+        <div class="card-body">
+          <h4 style="font-weight:700;margin-bottom:16px">Change Password</h4>
+          <div class="form-group"><label class="form-label">Current Password</label><input class="form-control" type="password" placeholder="Enter current password"></div>
+          <div class="form-group"><label class="form-label">New Password</label><input class="form-control" type="password" placeholder="Min. 6 characters"></div>
+          <div class="form-group"><label class="form-label">Confirm New Password</label><input class="form-control" type="password" placeholder="Repeat new password"></div>
+          <button class="btn btn-primary" onclick="showToast('Password updated successfully!')">Update Password</button>
+          <div style="margin-top:24px;padding-top:24px;border-top:1px solid var(--border)">
+            <h4 style="font-weight:700;margin-bottom:16px">Two-Factor Authentication</h4>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:14px;background:var(--gray-light);border-radius:var(--radius)">
+              <div><div style="font-weight:600;font-size:14px">SMS Authentication</div><div style="font-size:12px;color:var(--gray)">Get a code sent to your phone</div></div>
+              <label class="switch"><input type="checkbox"><span class="slider"></span></label>
+            </div>
+          </div>
+          <div style="margin-top:24px;padding-top:24px;border-top:1px solid var(--border)">
+            <h4 style="font-weight:700;margin-bottom:12px;color:var(--danger)">Danger Zone</h4>
+            <button class="btn btn-danger btn-sm" onclick="showToast('Please contact support to delete your account','error')">Delete Account</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- NOTIFICATIONS PANEL -->
+      <div id="panel-notif" class="card" style="display:none">
+        <div class="card-header"><img class="inline-icon" src="images/icon-chat.svg" alt="Notifications"> Notification Preferences</div>
+        <div class="card-body">
+          ${[
+            ['Order updates','Get notified about your order status changes',true],
+            ['Promotions & deals','Receive alerts about special offers and discounts',true],
+            ['New arrivals','Be the first to know about new products',false],
+            ['Newsletter','Weekly product news and tips',false],
+            ['SMS notifications','Receive SMS for important updates',true],
+          ].map(([t,d,c]) => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--border)">
+              <div><div style="font-weight:600;font-size:14px">${t}</div><div style="font-size:12px;color:var(--gray)">${d}</div></div>
+              <label class="switch"><input type="checkbox" ${c?'checked':''}><span class="slider"></span></label>
+            </div>`).join('')}
+          <button class="btn btn-primary" style="margin-top:16px" onclick="showToast('Preferences saved!')">Save Preferences</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer"><div class="container">
+  <div class="footer-bottom">© 2026 DataMark Technologies. All rights reserved.</div>
+</div></footer>
+
+<script src="js/config.js"></script>
+<script>
+function showPanel(panel, el) {
+  document.querySelectorAll('[id^="panel-"]').forEach(p => p.style.display='none');
+  document.getElementById('panel-'+panel).style.display='block';
+  document.querySelectorAll('[id^="menu-"]').forEach(m => m.classList.remove('active'));
+  if(el) el.classList.add('active');
+  if(panel==='orders') loadOrders();
+}
+
+function loadOrders() {
+  const orders = JSON.parse(localStorage.getItem('dm_orders') || '[]');
+  const el = document.getElementById('profileOrders');
+  if(!orders.length) {
+    el.innerHTML = `<div class="empty-state"><div class="empty-state-icon"><img class="inline-icon" src="images/icon-package.svg" alt="No orders" style="width:30px;height:30px"></div><div class="empty-state-title">No orders yet</div><div class="empty-state-sub">Your order history will appear here.</div><a class="btn btn-primary" href="shop.html">Start Shopping</a></div>`;
+    return;
+  }
+  el.innerHTML = `<table class="table"><thead><tr><th>Order ID</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody>
+    ${orders.map(o => {
+      const total = (o.items||[]).reduce((s,i)=>s+i.price*i.qty,0);
+      return `<tr>
+        <td style="color:var(--primary);font-weight:700">${o.id}</td>
+        <td>${new Date(o.date).toLocaleDateString()}</td>
+        <td>${(o.items||[]).length} item(s)</td>
+        <td style="font-weight:700">${formatPrice(total)}</td>
+        <td><span class="badge badge-warning">${o.status}</span></td>
+        <td><a class="btn btn-outline btn-sm" href="orders.html">Track</a></td>
+      </tr>`;
+    }).join('')}
+  </tbody></table>`;
+}
+
+function saveProfile() {
+  const name = (document.getElementById('pFirst').value + ' ' + document.getElementById('pLast').value).trim();
+  if(name) {
+    localStorage.setItem('dm_user', JSON.stringify({name, email: document.getElementById('pEmail').value}));
+    document.getElementById('profileName').textContent = name;
+  }
+  showToast('Profile updated successfully!');
+}
+
+function logout() {
+  localStorage.removeItem('dm_user');
+  window.location.href = 'auth.html';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  updateCartBadge();
+  const user = JSON.parse(localStorage.getItem('dm_user') || '{}');
+  const name = user.name || 'Guest User';
+  const email = user.email || 'Not signed in';
+  document.getElementById('profileName').textContent = name;
+  document.getElementById('profileEmail').textContent = email;
+  document.getElementById('topbarName').textContent = name;
+  const parts = name.split(' ');
+  if(document.getElementById('pFirst')) document.getElementById('pFirst').value = parts[0] || '';
+  if(document.getElementById('pLast')) document.getElementById('pLast').value = parts.slice(1).join(' ') || '';
+  if(document.getElementById('pEmail')) document.getElementById('pEmail').value = email;
+});
+</script>
+</body>
+</html>

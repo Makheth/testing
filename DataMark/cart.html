@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cart & Checkout - DataMark Technologies</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.69.1/dist/umd/supabase.js"></script>
+</head>
+<body>
+<div class="topbar"><div class="container">
+  <div class="topbar-left"><span><img class="inline-icon" src="images/icon-phone.svg" alt="Phone">+266-22-51-84</span><span><img class="inline-icon" src="images/icon-email.svg" alt="Email">info@datamark.co.ls</span></div>
+  <div class="topbar-right"><a href="auth.html">My Account</a><a href="orders.html">Track Order</a></div>
+</div></div>
+
+<header class="header"><div class="container">
+  <a class="logo" href="index.html">DataMark<span>.</span></a>
+  <div class="header-actions" style="margin-left:auto">
+    <a class="header-icon" href="shop.html"><img class="inline-icon" src="images/icon-cart.svg" alt="Shop"> <span class="label">Shop</span></a>
+    <div class="header-icon"><img class="inline-icon" src="images/icon-cart.svg" alt="Cart"><span class="label">Cart</span><span class="cart-badge" style="display:none">0</span></div>
+  </div>
+</div></header>
+
+<nav class="navbar"><div class="container">
+  <a class="nav-link" href="index.html">Home</a>
+  <a class="nav-link" href="shop.html">Shop</a>
+  <a class="nav-link active" href="cart.html">Cart & Checkout</a>
+</div></nav>
+
+<div class="container" style="padding:28px 20px">
+  <div class="breadcrumb"><a href="index.html">Home</a><span class="breadcrumb-sep">›</span><a href="shop.html">Shop</a><span class="breadcrumb-sep">›</span><span>Checkout</span></div>
+
+  <!-- STEPS -->
+  <div class="steps" id="stepsBar">
+    <div class="step-item">
+      <div class="step-circle active" id="sc1">1</div>
+      <div class="step-label active" id="sl1">Cart</div>
+    </div>
+    <div class="step-line" id="line1"></div>
+    <div class="step-item">
+      <div class="step-circle" id="sc2">2</div>
+      <div class="step-label" id="sl2">Shipping</div>
+    </div>
+    <div class="step-line" id="line2"></div>
+    <div class="step-item">
+      <div class="step-circle" id="sc3">3</div>
+      <div class="step-label" id="sl3">Payment</div>
+    </div>
+    <div class="step-line" id="line3"></div>
+    <div class="step-item">
+      <div class="step-circle" id="sc4">4</div>
+      <div class="step-label" id="sl4">Confirm</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 340px;gap:20px" id="checkoutGrid">
+    <!-- LEFT PANEL -->
+    <div class="card" id="leftPanel">
+      <div class="card-header" id="panelTitle"><img class="inline-icon" src="images/icon-cart.svg" alt="Cart"> Your Cart</div>
+      <div class="card-body" id="panelBody"></div>
+    </div>
+
+    <!-- ORDER SUMMARY -->
+    <div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-header">Order Summary</div>
+        <div class="card-body">
+          <div id="summaryItems" style="margin-bottom:12px;font-size:13px;color:var(--gray)"></div>
+          <div style="border-top:1px solid var(--border);padding-top:12px">
+            <div class="cart-total-row"><span>Subtotal</span><span id="sumSubtotal">M 0.00</span></div>
+            <div class="cart-total-row"><span>Shipping</span><span id="sumShipping">M 15.00</span></div>
+            <div class="cart-total-row"><span>VAT (10%)</span><span id="sumTax">M 0.00</span></div>
+            <div class="cart-total-row grand"><span>Grand Total</span><span id="sumTotal">M 0.00</span></div>
+          </div>
+          <div class="coupon-input" style="margin-top:14px">
+            <input class="form-control" id="couponInput" placeholder="Coupon code">
+            <button class="btn btn-outline btn-sm" onclick="applyCoupon()">Apply</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body" style="font-size:12px;color:var(--gray);line-height:1.8">
+          <span><img class="inline-icon" src="images/icon-lock.svg" alt="Secure">Secure SSL checkout</span><br>
+          <span><img class="inline-icon" src="images/icon-truck.svg" alt="Delivery">Free delivery over M 500</span><br>
+          <span><img class="inline-icon" src="images/icon-return.svg" alt="Returns">30-day easy returns</span><br>
+          <span><img class="inline-icon" src="images/icon-chat.svg" alt="Support">24/7 customer support</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS PAGE (hidden) -->
+<div id="successPage" style="display:none">
+  <div class="container" style="padding:60px 20px;text-align:center">
+    <div style="font-size:80px;margin-bottom:20px">🎉</div>
+    <h2 style="font-size:26px;font-weight:800;color:var(--success);margin-bottom:10px">Order Placed Successfully!</h2>
+    <p style="font-size:14px;color:var(--gray);margin-bottom:6px">Thank you for shopping with DataMark Technologies.</p>
+    <p style="font-size:13px;color:var(--gray);margin-bottom:28px">Order <strong id="orderNum"></strong> confirmed. A receipt will be sent to your email.</p>
+    <div style="display:flex;gap:12px;justify-content:center">
+      <a class="btn btn-primary" href="orders.html">Track My Order</a>
+      <a class="btn btn-outline" href="shop.html">Continue Shopping</a>
+    </div>
+  </div>
+</div>
+
+<footer class="footer"><div class="container">
+  <div class="footer-bottom">© 2026 DataMark Technologies. All rights reserved.</div>
+</div></footer>
+
+<script src="js/config.js"></script>
+<script src="js/cart.js"></script>
+<script>
+let step = 1;
+let cartItems = [];
+
+function updateSummary() {
+  cartItems = getCart();
+  const sub = cartItems.reduce((s,i) => s + i.price * i.qty, 0);
+  const ship = sub >= 500 ? 0 : 15;
+  const tax = sub * 0.1;
+  const total = sub + ship + tax;
+  document.getElementById('sumSubtotal').textContent = formatPrice(sub);
+  document.getElementById('sumShipping').textContent = ship === 0 ? 'FREE' : formatPrice(ship);
+  document.getElementById('sumTax').textContent = formatPrice(tax);
+  document.getElementById('sumTotal').textContent = formatPrice(total);
+  document.getElementById('summaryItems').innerHTML = cartItems.map(i =>
+    `<div style="display:flex;justify-content:space-between;margin-bottom:5px"><span>${i.name} ×${i.qty}</span><span>${formatPrice(i.price*i.qty)}</span></div>`
+  ).join('') || '<p style="color:var(--gray)">No items</p>';
+  return {sub, ship, tax, total};
+}
+
+function setStep(n) {
+  step = n;
+  for(let i=1;i<=4;i++) {
+    document.getElementById('sc'+i).className = 'step-circle' + (i < n ? ' done' : i === n ? ' active' : '');
+    document.getElementById('sl'+i).className = 'step-label' + (i === n ? ' active' : '');
+    if(i < 4) document.getElementById('line'+i).className = 'step-line' + (i < n ? ' done' : '');
+  }
+  if(n===1) renderCart();
+  if(n===2) renderShipping();
+  if(n===3) renderPayment();
+  if(n===4) renderConfirm();
+}
+
+function renderCart() {
+  document.getElementById('panelTitle').textContent = 'Your Cart';
+  cartItems = getCart();
+  if(!cartItems.length) {
+    document.getElementById('panelBody').innerHTML = `<div class="empty-state"><div class="empty-state-icon"><img class="inline-icon" src="images/icon-cart.svg" alt="Cart" style="margin-right:0"></div><div class="empty-state-title">Your cart is empty</div><div class="empty-state-sub">Add items from the shop to continue.</div><a class="btn btn-primary" href="shop.html">Browse Shop</a></div>`;
+    return;
+  }
+  document.getElementById('panelBody').innerHTML = `
+    <table class="table" style="margin-bottom:16px">
+      <thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Total</th><th></th></tr></thead>
+      <tbody id="cartTableBody"></tbody>
+    </table>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px">
+      <a class="btn btn-outline btn-sm" href="shop.html">← Continue Shopping</a>
+      <button class="btn btn-primary" onclick="setStep(2)">Proceed to Shipping →</button>
+    </div>`;
+  renderCartTable();
+  updateSummary();
+}
+
+function renderCartTable() {
+  cartItems = getCart();
+  document.getElementById('cartTableBody').innerHTML = cartItems.map(item => `
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:10px"><div style="width:48px;height:48px;border-radius:12px;overflow:hidden;background:var(--gray-light);display:flex;align-items:center;justify-content:center"><img src="${item.image||item.image_url||'images/placeholder.svg'}" alt="${item.name}" style="width:100%;height:100%;object-fit:contain"></div><div><div style="font-weight:600">${item.name}</div><div style="font-size:11px;color:var(--gray)">${item.category}</div></div></div></td>
+      <td style="color:var(--primary);font-weight:700">${formatPrice(item.price)}</td>
+      <td>
+        <div class="qty-control">
+          <button class="qty-btn" onclick="cQty(${item.id},-1)">−</button>
+          <span class="qty-val">${item.qty}</span>
+          <button class="qty-btn" onclick="cQty(${item.id},1)">+</button>
+        </div>
+      </td>
+      <td style="font-weight:700">${formatPrice(item.price*item.qty)}</td>
+      <td><button onclick="cRemove(${item.id})" style="background:none;border:none;color:#ccc;cursor:pointer;width:30px;height:30px;display:flex;align-items:center;justify-content:center"><img src="images/icon-close.svg" alt="Remove" style="width:16px;height:16px"></button></td>
+    </tr>`).join('');
+  updateSummary();
+}
+
+function cQty(id,d){const c=getCart();const i=c.find(x=>x.id===id);if(i){i.qty=Math.max(1,i.qty+d);saveCart(c);}renderCartTable();}
+function cRemove(id){saveCart(getCart().filter(x=>x.id!==id));renderCartTable();}
+
+function renderShipping() {
+  document.getElementById('panelTitle').textContent = 'Shipping Information';
+  document.getElementById('panelBody').innerHTML = `
+    <div class="form-row"><div class="form-group"><label class="form-label">First Name</label><input class="form-control" id="fName" placeholder="First name"></div><div class="form-group"><label class="form-label">Last Name</label><input class="form-control" id="lName" placeholder="Last name"></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Email</label><input class="form-control" id="fEmail" type="email" placeholder="you@example.com"></div><div class="form-group"><label class="form-label">Phone</label><input class="form-control" id="fPhone" placeholder="+266 xxxx xxxx"></div></div>
+    <div class="form-group"><label class="form-label">Street Address</label><input class="form-control" id="fAddress" placeholder="Street address"></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">City</label><input class="form-control" id="fCity" placeholder="City"></div><div class="form-group"><label class="form-label">Postal Code</label><input class="form-control" id="fPostal" placeholder="Postal code"></div></div>
+    <div class="form-row"><div class="form-group"><label class="form-label">Country</label><select class="form-control form-select"><option>Lesotho</option><option>South Africa</option><option>Botswana</option><option>Zimbabwe</option><option>Mozambique</option></select></div><div class="form-group"><label class="form-label">Shipping Method</label><select class="form-control form-select" id="shipMethod" onchange="updateShipping()"><option value="15">Standard (3-5 days) — M 15.00</option><option value="30">Express (1-2 days) — M 30.00</option><option value="50">Overnight — M 50.00</option><option value="0">Free (orders over M 500)</option></select></div></div>
+    <div style="display:flex;gap:10px;margin-top:8px">
+      <button class="btn btn-outline" onclick="setStep(1)">← Back</button>
+      <button class="btn btn-primary" style="flex:1" onclick="setStep(3)">Continue to Payment →</button>
+    </div>`;
+}
+
+function updateShipping() {
+  const val = +document.getElementById('shipMethod').value;
+  document.getElementById('sumShipping').textContent = val === 0 ? 'FREE' : formatPrice(val);
+}
+
+function renderPayment() {
+  document.getElementById('panelTitle').textContent = 'Payment Details';
+  document.getElementById('panelBody').innerHTML = `
+      <div class="alert alert-info"><img class="inline-icon" src="images/icon-lock.svg" alt="Secure" style="margin-right:0">This is a simulated payment environment. No real transactions occur.</div>
+    <div class="payment-methods">
+      <div class="payment-method selected" onclick="selectPay(this)">Credit Card</div>
+      <div class="payment-method" onclick="selectPay(this)">Bank Transfer</div>
+      <div class="payment-method" onclick="selectPay(this)">Mobile Money</div>
+      <div class="payment-method" onclick="selectPay(this)">Cash on Delivery</div>
+    </div>
+    <div class="form-group"><label class="form-label">Card Number</label><input class="form-control" placeholder="1234  5678  9012  3456" maxlength="19" oninput="fmtCard(this)"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Cardholder Name</label><input class="form-control" placeholder="Name on card"></div>
+      <div class="form-group"><label class="form-label">Expiry Date</label><input class="form-control" placeholder="MM / YY" maxlength="7"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">CVV</label><input class="form-control" placeholder="•••" maxlength="4" type="password"></div>
+      <div></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:8px">
+      <button class="btn btn-outline" onclick="setStep(2)">← Back</button>
+      <button class="btn btn-primary" style="flex:1" onclick="setStep(4)">Review Order →</button>
+    </div>`;
+}
+
+function selectPay(el) { document.querySelectorAll('.payment-method').forEach(m=>m.classList.remove('selected')); el.classList.add('selected'); }
+function fmtCard(el) { el.value = el.value.replace(/\D/g,'').replace(/(.{4})/g,'$1  ').trim().slice(0,22); }
+
+function renderConfirm() {
+  document.getElementById('panelTitle').textContent = 'Confirm Order';
+  const {sub, ship, tax, total} = updateSummary();
+  cartItems = getCart();
+  document.getElementById('panelBody').innerHTML = `
+    <div class="alert alert-info">Please review your order before placing it.</div>
+    <div style="background:var(--gray-light);border-radius:var(--radius);padding:16px;margin-bottom:16px">
+      <div style="font-weight:700;font-size:14px;margin-bottom:12px">Items Ordered</div>
+      ${cartItems.map(i=>`<div style="display:flex;align-items:center;gap:12px;margin-bottom:10px"><div style="width:40px;height:40px;border-radius:10px;overflow:hidden;background:var(--white);display:flex;align-items:center;justify-content:center"><img src="${i.image||i.image_url||'images/placeholder.svg'}" alt="${i.name}" style="max-width:100%;max-height:100%;object-fit:contain"></div><div style="flex:1"><div style="font-weight:600;font-size:13px">${i.name}</div><div style="font-size:12px;color:var(--gray)">Qty: ${i.qty}</div></div><div style="font-weight:700;color:var(--primary)">${formatPrice(i.price*i.qty)}</div></div>`).join('')}
+    </div>
+    <div style="background:var(--gray-light);border-radius:var(--radius);padding:16px;margin-bottom:16px">
+      <div style="font-weight:700;font-size:14px;margin-bottom:8px">Payment Breakdown</div>
+      <div style="font-size:13px;color:var(--gray)">
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>Subtotal</span><span>${formatPrice(sub)}</span></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>Shipping</span><span>${ship===0?'FREE':formatPrice(ship)}</span></div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>VAT (10%)</span><span>${formatPrice(tax)}</span></div>
+        <div style="display:flex;justify-content:space-between;font-weight:800;font-size:15px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);color:var(--primary)"><span>Grand Total</span><span>${formatPrice(total)}</span></div>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <button class="btn btn-outline" onclick="setStep(3)">← Back</button>
+      <button class="btn btn-success" style="flex:1;font-size:15px" onclick="placeOrder()">✓ Place Order Now</button>
+    </div>`;
+}
+
+function applyCoupon() {
+  const code = document.getElementById('couponInput').value.toUpperCase().trim();
+  if(code === 'DATAMARK10') showToast('10% discount applied!');
+  else if(code === 'WELCOME') showToast('Welcome discount applied!');
+  else showToast('Invalid coupon code', 'error');
+}
+
+function placeOrder() {
+  const orderNum = 'DM-' + Math.floor(Math.random()*90000+10000);
+  localStorage.removeItem('dm_cart');
+  updateCartBadge();
+  document.getElementById('checkoutGrid').style.display = 'none';
+  document.getElementById('stepsBar').style.display = 'none';
+  document.getElementById('orderNum').textContent = orderNum;
+  document.getElementById('successPage').style.display = 'block';
+  // Save order to localStorage for tracking
+  const orders = JSON.parse(localStorage.getItem('dm_orders') || '[]');
+  orders.unshift({ id: orderNum, date: new Date().toISOString(), items: cartItems, status: 'Processing' });
+  localStorage.setItem('dm_orders', JSON.stringify(orders));
+}
+
+document.addEventListener('DOMContentLoaded', () => { setStep(1); });
+</script>
+</body>
+</html>

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Detail - DataMark Technologies</title>
+  <link rel="stylesheet" href="css/main.css">
+  <link rel="stylesheet" href="css/components.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.69.1/dist/umd/supabase.js"></script>
+</head>
+<body>
+
+<div class="topbar"><div class="container">
+  <div class="topbar-left"><span><img class="inline-icon" src="images/icon-phone.svg" alt="Phone">+266-22-51-84</span><span><img class="inline-icon" src="images/icon-email.svg" alt="Email">info@datamark.co.ls</span><span><img class="inline-icon" src="images/icon-location.svg" alt="Location">Kingsway, Maseru</span></div>
+  <div class="topbar-right"><a href="auth.html">My Account</a><a href="orders.html">Track Order</a></div>
+</div></div>
+
+<header class="header"><div class="container">
+  <a class="logo" href="index.html">DataMark<span>.</span></a>
+  <div class="search-bar">
+    <select><option>All Categories</option><option>Laptops</option><option>Smartphones</option><option>Cameras</option><option>Accessories</option><option>Web Hosting</option></select>
+    <input type="text" placeholder="Search products..." id="searchInput">
+    <button onclick="location.href='shop.html?q='+document.getElementById('searchInput').value">Search</button>
+  </div>
+  <div class="header-actions">
+    <a class="header-icon" href="wishlist.html"><img class="inline-icon" src="images/icon-heart.svg" alt="Wishlist"><span class="label">Wishlist</span></a>
+    <div class="header-icon" onclick="location.href='cart.html'">
+      <img class="inline-icon" src="images/icon-cart.svg" alt="Cart"><span class="label">Cart</span>
+      <span class="cart-badge" style="display:none">0</span>
+    </div>
+  </div>
+</div></header>
+
+<nav class="navbar"><div class="container">
+  <a class="nav-link" href="index.html">Home</a>
+  <a class="nav-link" href="shop.html">Shop</a>
+  <a class="nav-link" href="shop.html?cat=Laptops">Laptops</a>
+  <a class="nav-link" href="shop.html?cat=Smartphones">Smartphones</a>
+  <a class="nav-link" href="shop.html?cat=Cameras">Cameras</a>
+  <a class="nav-link" href="shop.html?cat=Accessories">Accessories</a>
+</div></nav>
+
+<div class="container" style="padding:28px 20px">
+  <div class="breadcrumb">
+    <a href="index.html">Home</a><span class="breadcrumb-sep">›</span>
+    <a href="shop.html" id="breadCat">Shop</a><span class="breadcrumb-sep">›</span>
+    <span id="breadName">Product</span>
+  </div>
+
+  <!-- PRODUCT DETAIL -->
+  <div id="productDetail">
+    <div class="loading"><div class="spinner"></div>Loading product...</div>
+  </div>
+
+  <!-- TABS: Description / Specs / Reviews -->
+  <div id="productTabs" style="display:none;margin-top:32px">
+    <div style="display:flex;border-bottom:2px solid var(--border);margin-bottom:20px">
+      <button class="tab-btn active" onclick="switchTab('desc',this)" style="padding:10px 24px;border:none;background:none;font-weight:700;font-size:14px;cursor:pointer;color:var(--primary);border-bottom:2px solid var(--primary);margin-bottom:-2px">Description</button>
+      <button class="tab-btn" onclick="switchTab('specs',this)" style="padding:10px 24px;border:none;background:none;font-weight:600;font-size:14px;cursor:pointer;color:var(--gray);border-bottom:2px solid transparent;margin-bottom:-2px">Specifications</button>
+      <button class="tab-btn" onclick="switchTab('reviews',this)" style="padding:10px 24px;border:none;background:none;font-weight:600;font-size:14px;cursor:pointer;color:var(--gray);border-bottom:2px solid transparent;margin-bottom:-2px">Reviews</button>
+    </div>
+    <div id="tab-desc" class="card"><div class="card-body" id="descContent"></div></div>
+    <div id="tab-specs" class="card" style="display:none"><div class="card-body" id="specsContent"></div></div>
+    <div id="tab-reviews" class="card" style="display:none"><div class="card-body" id="reviewsContent"></div></div>
+  </div>
+
+  <!-- RELATED PRODUCTS -->
+  <div style="margin-top:32px">
+    <div class="section-header"><h2 class="section-title">Related <span>Products</span></h2></div>
+    <div class="products-grid" id="relatedGrid"></div>
+  </div>
+</div>
+
+<div class="page-overlay" id="pageOverlay"></div>
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-drawer-header">Your Cart (<span id="cartDrawerCount">0</span>)
+    <button onclick="closeCartDrawer()" style="background:none;border:none;width:30px;height:30px;cursor:pointer;color:#666">
+      <img src="images/icon-close.svg" alt="Close" style="width:18px;height:18px;vertical-align:middle">
+    </button>
+  </div>
+  <div class="cart-drawer-body" id="cartDrawerBody"></div>
+  <div class="cart-drawer-footer" id="cartDrawerFooter" style="display:none"></div>
+</div>
+
+<footer class="footer"><div class="container">
+  <div class="footer-grid">
+    <div><div class="footer-logo">DataMark<span>.</span></div><p class="footer-desc">Computers, ICT & Web Hosting in Lesotho.</p></div>
+    <div><p class="footer-title">Shop</p><a class="footer-link" href="shop.html?cat=Laptops">Laptops</a><a class="footer-link" href="shop.html?cat=Smartphones">Smartphones</a><a class="footer-link" href="shop.html?cat=Cameras">Cameras</a></div>
+    <div><p class="footer-title">Support</p><a class="footer-link" href="orders.html">Track Order</a><a class="footer-link" href="#">FAQ</a></div>
+    <div><p class="footer-title">Company</p><a class="footer-link" href="#">About</a><a class="footer-link" href="admin/index.html">Admin</a></div>
+  </div>
+  <div class="footer-bottom">© 2026 DataMark Technologies. All rights reserved.</div>
+</div></footer>
+
+<script src="js/config.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/shop.js"></script>
+<script src="js/cart.js"></script>
+<script>
+const DEMO = [
+  {id:1,name:'ProBook Laptop 15"',category:'Laptops',price:980,old_price:1200,rating:5,emoji:'💻',tag:'NEW',description:'Intel Core i7, 16GB RAM, 512GB SSD, Windows 11 Pro',specs:{Processor:'Intel Core i7-13th Gen',RAM:'16GB DDR5',Storage:'512GB NVMe SSD',Display:'15.6" FHD IPS 144Hz',Battery:'72Wh, up to 10hrs',Weight:'1.8kg',OS:'Windows 11 Pro',Warranty:'2 Years'}},
+  {id:2,name:'Galaxy Tab Pro',category:'Smartphones',price:650,old_price:null,rating:4,emoji:'📱',tag:null,description:'10.5" AMOLED, 8GB RAM, Android 14, 256GB storage',specs:{Display:'10.5" Super AMOLED 2560x1600',Processor:'Snapdragon 870',RAM:'8GB LPDDR5',Storage:'256GB UFS 3.1',Battery:'8000mAh, 45W fast charge',Camera:'13MP rear, 8MP front',OS:'Android 14',Warranty:'1 Year'}},
+  {id:3,name:'Studio Headphones X',category:'Accessories',price:280,old_price:null,rating:5,emoji:'🎧',tag:null,description:'Active Noise Cancelling, 40hr battery, Bluetooth 5.3, premium audio',specs:{Driver:'40mm dynamic',Frequency:'20Hz - 20kHz',Connectivity:'Bluetooth 5.3 / 3.5mm jack',Battery:'40 hours ANC on',Charging:'USB-C, 10min = 3hrs',Weight:'250g',Foldable:'Yes',Warranty:'1 Year'}},
+  {id:4,name:'UltraSharp 27" Monitor',category:'Laptops',price:450,old_price:550,rating:5,emoji:'🖥️',tag:'NEW',description:'4K IPS panel, 144Hz refresh, USB-C 90W PD, HDR400',specs:{Panel:'IPS 4K UHD (3840x2160)',Refresh:'144Hz',Response:'1ms GtG',Brightness:'400 nits HDR',Ports:'USB-C 90W, HDMI 2.1, DP 1.4',Speakers:'Built-in 5W x2',Adjustable:'Height, tilt, swivel',Warranty:'3 Years'}},
+  {id:5,name:'Mirrorless Camera A7',category:'Cameras',price:1200,old_price:1400,rating:4,emoji:'📷',tag:null,description:'24MP Full-Frame sensor, 4K 60fps video, 5-axis IBIS, Wi-Fi',specs:{Sensor:'24.2MP Full-Frame BSI-CMOS',Video:'4K 60fps 10-bit',Stabilisation:'5-axis in-body IBIS',ISO:'100-51200 (expandable)',Autofocus:'759-point phase-detect',Battery:'570 shots per charge',Weight:'650g (body only)',Warranty:'2 Years'}},
+  {id:6,name:'Wireless Mouse Pro',category:'Accessories',price:89,old_price:null,rating:4,emoji:'🖱️',tag:null,description:'Ergonomic design, 3000 DPI adjustable, 6-month battery life',specs:{DPI:'400 - 3000 (adjustable)',Buttons:'7 programmable',Connectivity:'2.4GHz wireless + Bluetooth',Battery:'AA, up to 6 months',Polling:'125Hz wireless',Compatibility:'Windows / Mac / Linux',Weight:'101g',Warranty:'1 Year'}},
+  {id:7,name:'iPhone 16 Pro',category:'Smartphones',price:1099,old_price:null,rating:5,emoji:'📱',tag:'NEW',description:'A18 Pro chip, 48MP ProCamera system, 6.3" Super Retina XDR, titanium',specs:{Chip:'Apple A18 Pro',Display:'6.3" Super Retina XDR OLED',Camera:'48MP main + 12MP ultrawide + 12MP 5x telephoto',RAM:'8GB',Storage:'256GB / 512GB / 1TB',Battery:'Up to 27hr video',OS:'iOS 18',Warranty:'1 Year'}},
+  {id:8,name:'Mechanical Keyboard',category:'Accessories',price:145,old_price:180,rating:4,emoji:'⌨️',tag:null,description:'Cherry MX Blue switches, per-key RGB, TKL layout, USB-C',specs:{Switches:'Cherry MX Blue (tactile clicky)',Layout:'TKL (87-key)',Backlight:'Per-key RGB',Connection:'USB-C detachable',Polling:'1000Hz',Keycaps:'PBT double-shot',N-Key:'Full rollover',Warranty:'2 Years'}},
+  {id:9,name:'Drone X Pro 4K',category:'Cameras',price:799,old_price:999,rating:5,emoji:'🚁',tag:null,description:'4K 3-axis gimbal camera, 30min flight, GPS auto-return, obstacle avoidance',specs:{Camera:'4K 30fps / 1080p 60fps',Stabilisation:'3-axis mechanical gimbal',Flight:'Up to 30 minutes',Range:'5km transmission',GPS:'Yes, auto-return home',Sensors:'Forward + downward obstacle avoidance',Weight:'249g',Warranty:'1 Year'}},
+  {id:10,name:'Web Hosting Business',category:'Web Hosting',price:29.99,old_price:null,rating:5,emoji:'🌐',tag:'POPULAR',description:'100GB SSD, unlimited bandwidth, free SSL, 5 websites, daily backups',specs:{Storage:'100GB NVMe SSD',Bandwidth:'Unlimited','Websites':'5 sites',Email:'Unlimited email accounts',SSL:'Free Let\'s Encrypt SSL',Backups:'Daily automated','PHP':'8.3 support',Support:'24/7 live chat'}},
+  {id:11,name:'SSD External 2TB',category:'Accessories',price:159,old_price:199,rating:4,emoji:'💾',tag:null,description:'USB-C 3.2 Gen2, 1050MB/s read, 1000MB/s write, shock & drop resistant',specs:{Capacity:'2TB',Interface:'USB-C 3.2 Gen2x2',Read:'1050 MB/s',Write:'1000 MB/s',Dimensions:'88 x 50 x 10mm',Weight:'60g',Shock:'Drop-proof 1.8m',Warranty:'3 Years'}},
+  {id:12,name:'Smart Watch Series 9',category:'Smartphones',price:399,old_price:null,rating:5,emoji:'⌚',tag:'NEW',description:'Health monitoring, GPS, ECG, blood oxygen, 18hr battery, always-on display',specs:{Display:'1.9" AMOLED Always-On',Sensors:'Heart rate, SpO2, ECG, temperature',GPS:'Built-in GPS + GLONASS',Battery:'18 hours typical',Charging:'Magnetic wireless',Water:'5ATM swim-proof',Compatibility:'iOS 16+ / Android 9+',Warranty:'1 Year'}},
+  {id:13,name:'Gaming PC Tower',category:'Laptops',price:1850,old_price:2200,rating:5,emoji:'🖥️',tag:'NEW',description:'RTX 4080 16GB, Intel i9-14900K, 32GB DDR5, 2TB NVMe, 850W 80+ Gold PSU',specs:{CPU:'Intel Core i9-14900K',GPU:'NVIDIA GeForce RTX 4080 16GB',RAM:'32GB DDR5-6000',Storage:'2TB PCIe 4.0 NVMe SSD',PSU:'850W 80+ Gold',Cooling:'360mm AIO liquid cooler',Case:'Mid-tower ATX',Warranty:'2 Years'}},
+  {id:14,name:'Action Camera 4K',category:'Cameras',price:320,old_price:399,rating:4,emoji:'📹',tag:null,description:'Waterproof to 30m without case, 4K 60fps, HyperSmooth stabilisation, Wi-Fi',specs:{Video:'4K 60fps, 1080p 240fps',Stabilisation:'HyperSmooth 5.0',Waterproof:'30m without housing',Battery:'1720mAh, 90min 4K',Connectivity:'Wi-Fi, Bluetooth',Screen:'2.27" touch LCD',Weight:'154g',Warranty:'1 Year'}},
+  {id:15,name:'Web Hosting Starter',category:'Web Hosting',price:9.99,old_price:null,rating:4,emoji:'🌐',tag:null,description:'10GB SSD, 5 email accounts, free SSL, 1 website — perfect for beginners',specs:{Storage:'10GB NVMe SSD',Bandwidth:'100GB monthly','Websites':'1 site',Email:'5 email accounts',SSL:'Free SSL certificate',Backups:'Weekly','PHP':'8.3 support',Support:'Email & ticket'}},
+  {id:16,name:'USB-C Hub 10-in-1',category:'Accessories',price:65,old_price:89,rating:4,emoji:'🔌',tag:null,description:'4K HDMI, SD/microSD card reader, 100W PD, USB 3.0 x3, Ethernet, audio',specs:{Ports:'USB-C, HDMI 4K, 3x USB-A, SD, microSD, Ethernet, Audio',HDMI:'4K 60Hz',PowerDelivery:'100W USB-C PD',USB:'USB 3.0 5Gbps',Ethernet:'Gigabit RJ45',Compatibility:'Mac, Windows, ChromeOS',Material:'Aluminum alloy',Warranty:'1 Year'}},
+];
+
+const REVIEWS = [
+  {name:'Thabo M.', rating:5, date:'15 May 2026', comment:'Excellent product! Exactly as described. Fast delivery from DataMark.'},
+  {name:'Lerato N.', rating:4, date:'10 May 2026', comment:'Great quality, works perfectly. Very happy with my purchase.'},
+  {name:'Mpho L.', rating:5, date:'5 May 2026', comment:'Best price in Lesotho! Will definitely shop here again.'},
+];
+
+let currentProduct = null;
+let qty = 1;
+const wishlist = JSON.parse(localStorage.getItem('dm_wishlist') || '[]');
+
+function getImageUrl(product) {
+  const categoryImages = {
+    'Laptops': 'images/laptop.svg',
+    'Smartphones': 'images/smartphone.svg',
+    'Cameras': 'images/camera.svg',
+    'Accessories': 'images/accessories.svg',
+    'Web Hosting': 'images/hosting.svg'
+  };
+  return product.image || product.image_url || categoryImages[product.category] || 'images/placeholder.svg';
+}
+
+function getProductId() {
+  const params = new URLSearchParams(location.search);
+  return parseInt(params.get('id')) || 1;
+}
+
+function renderProduct() {
+  const id = getProductId();
+  const catalog = window.PRODUCT_CATALOG || DEMO;
+  const p = catalog.find(x => x.id === id) || catalog[0];
+  currentProduct = p;
+
+  document.title = p.name + ' - DataMark Technologies';
+  document.getElementById('breadCat').textContent = p.category;
+  document.getElementById('breadCat').href = 'shop.html?cat=' + p.category;
+  document.getElementById('breadName').textContent = p.name;
+
+  const inWish = wishlist.includes(p.id);
+  const discount = p.old_price ? Math.round((1 - p.price / p.old_price) * 100) : null;
+  const image = getImageUrl(p);
+
+  document.getElementById('productDetail').innerHTML = `
+    <div class="product-detail-grid">
+      <div>
+        <div class="product-detail-img" style="margin-bottom:12px">
+          ${discount ? `<span class="product-badge" style="top:16px;left:16px">-${discount}%</span>` : ''}
+          ${p.tag ? `<span class="product-tag" style="top:${discount?44:16}px;left:16px">${p.tag}</span>` : ''}
+          <img src="${image}" alt="${p.name}">
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+          ${Array(4).fill(image).map(src=>`<div style="background:var(--gray-light);border-radius:4px;height:70px;display:flex;align-items:center;justify-content:center;font-size:24px;cursor:pointer;border:2px solid var(--primary)"><img src="${src}" alt="${p.name}" style="max-height:64px;max-width:100%;object-fit:contain"></div>`).join('')}
+        </div>
+      </div>
+      <div class="product-detail-body">
+        <p class="product-category" style="font-size:12px;letter-spacing:1px">${p.category}</p>
+        <h1 class="product-detail-title">${p.name}</h1>
+        <div style="display:flex;align-items:center;gap:12px">
+          <span style="color:#f59e0b;font-size:18px">${'★'.repeat(Math.round(p.rating))}${'☆'.repeat(5-Math.round(p.rating))}</span>
+          <span style="font-size:13px;color:var(--gray)">${p.rating}/5 (${REVIEWS.length} reviews)</span>
+        </div>
+        <div class="product-detail-price">
+          ${formatPrice(p.price)}
+          ${p.old_price ? `<del>${formatPrice(p.old_price)}</del>` : ''}
+          ${discount ? `<span class="badge badge-primary" style="font-size:13px;margin-left:8px">Save ${discount}%</span>` : ''}
+        </div>
+        <p style="font-size:14px;color:var(--gray);line-height:1.7">${p.description}</p>
+        
+        <div style="display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--primary-lighter);border-radius:var(--radius);font-size:13px;font-weight:600;color:var(--primary-dark)">
+          <img class="inline-icon" src="images/icon-check.svg" alt="In stock">In Stock — Ready to ship
+        </div>
+
+        <div style="display:flex;align-items:center;gap:16px">
+          <label style="font-size:13px;font-weight:600;color:var(--gray)">Quantity:</label>
+          <div class="qty-control">
+            <button class="qty-btn" onclick="changeQty(-1)">−</button>
+            <span class="qty-val" id="qtyDisplay">1</span>
+            <button class="qty-btn" onclick="changeQty(1)">+</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button class="btn btn-primary" style="flex:2;padding:12px;font-size:14px" onclick="doAddToCart()">
+            <img class="inline-icon" src="images/icon-cart.svg" alt="Cart">Add to Cart
+          </button>
+          <button class="btn btn-outline" style="flex:1;padding:12px" onclick="goCheckout()">
+            Buy Now
+          </button>
+          <button id="wishBtn" onclick="toggleWish()" style="padding:12px 16px;border:1.5px solid var(--border);background:#fff;border-radius:var(--radius);cursor:pointer;font-size:16px;color:${inWish?'var(--primary)':'#ccc'};transition:var(--transition);" title="Add to Wishlist">
+            <img class="inline-icon" src="images/icon-heart.svg" alt="Wishlist">
+          </button>
+        </div>
+
+        <div style="border-top:1px solid var(--border);padding-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;color:var(--gray)">
+          <span><img class="inline-icon" src="images/icon-truck.svg" alt="Delivery">Free delivery over M 500</span>
+          <span><img class="inline-icon" src="images/icon-return.svg" alt="Returns">30-day returns</span>
+          <span><img class="inline-icon" src="images/icon-lock.svg" alt="Secure">Secure checkout</span>
+          <span><img class="inline-icon" src="images/icon-chat.svg" alt="Support">24/7 support</span>
+        </div>
+      </div>
+    </div>`;
+
+  // Description tab
+  document.getElementById('descContent').innerHTML = `
+    <h3 style="font-weight:700;margin-bottom:12px">About This Product</h3>
+    <p style="font-size:14px;color:var(--gray);line-height:1.8;margin-bottom:16px">${p.description}</p>
+    <ul style="list-style:disc;padding-left:20px;font-size:14px;color:var(--gray);line-height:2">
+      ${Object.entries(p.specs||{}).slice(0,5).map(([k,v])=>`<li><strong style="color:var(--dark)">${k}:</strong> ${v}</li>`).join('')}
+    </ul>`;
+
+  // Specs tab
+  document.getElementById('specsContent').innerHTML = `
+    <h3 style="font-weight:700;margin-bottom:16px">Technical Specifications</h3>
+    <table class="table">
+      <tbody>
+        ${Object.entries(p.specs||{}).map(([k,v])=>`<tr><td style="font-weight:600;width:40%;color:var(--dark)">${k}</td><td style="color:var(--gray)">${v}</td></tr>`).join('')}
+      </tbody>
+    </table>`;
+
+  // Reviews tab
+  document.getElementById('reviewsContent').innerHTML = `
+    <div style="display:grid;grid-template-columns:200px 1fr;gap:24px;margin-bottom:24px">
+      <div style="text-align:center;padding:20px">
+        <div style="font-size:48px;font-weight:800;color:var(--primary)">${p.rating}</div>
+        <div style="color:#f59e0b;font-size:20px;margin:4px 0">${'★'.repeat(Math.round(p.rating))}${'☆'.repeat(5-Math.round(p.rating))}</div>
+        <div style="font-size:12px;color:var(--gray)">${REVIEWS.length} reviews</div>
+      </div>
+      <div>
+        ${[5,4,3,2,1].map(s=>`<div class="rating-bar"><span class="rating-label">${s}★</span><div class="rating-track"><div class="rating-fill" style="width:${s===5?70:s===4?20:10}%"></div></div><span class="rating-count">${s===5?2:s===4?1:0}</span></div>`).join('')}
+      </div>
+    </div>
+    ${REVIEWS.map(r=>`
+      <div style="border-top:1px solid var(--border);padding:16px 0">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <img class="inline-icon" src="images/icon-user.svg" alt="Reviewer" style="margin-right:0">
+            <strong style="font-size:14px">${r.name}</strong>
+          </div>
+          <span style="font-size:12px;color:var(--gray)">${r.date}</span>
+        </div>
+        <p style="font-size:13px;color:var(--gray)">${r.comment}</p>
+      </div>`).join('')}
+    <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--border)">
+      <h4 style="font-weight:700;margin-bottom:12px">Write a Review</h4>
+      <div style="display:flex;gap:6px;margin-bottom:12px;font-size:24px">
+        ${[1,2,3,4,5].map(i=>`<span style="cursor:pointer;color:#f59e0b" onclick="showToast('${i} star rating selected')">★</span>`).join('')}
+      </div>
+      <textarea class="form-control" rows="3" placeholder="Share your experience with this product..." style="margin-bottom:10px"></textarea>
+      <button class="btn btn-primary" onclick="showToast('Review submitted! Thank you.')">Submit Review</button>
+    </div>`;
+
+  document.getElementById('productTabs').style.display = 'block';
+
+  // Related products
+  const related = catalog.filter(x => x.category === p.category && x.id !== p.id).slice(0,4);
+  document.getElementById('relatedGrid').innerHTML = related.map(rp => {
+    const d2 = rp.old_price ? Math.round((1-rp.price/rp.old_price)*100) : null;
+    const iw = wishlist.includes(rp.id);
+    return `<div class="product-card fade-in">
+      <div class="product-card-img">
+        ${d2?`<span class="product-badge">-${d2}%</span>`:''}
+        ${rp.tag?`<span class="product-tag" style="top:${d2?34:10}px;left:10px">${rp.tag}</span>`:''}
+        <img src="${getImageUrl(rp)}" alt="${rp.name}">
+      </div>
+      <div class="product-card-body">
+        <p class="product-category">${rp.category}</p>
+        <p class="product-name">${rp.name}</p>
+        <p class="product-desc">${rp.description}</p>
+        <div class="product-stars">${'★'.repeat(Math.round(rp.rating))}${'☆'.repeat(5-Math.round(rp.rating))}</div>
+        <div class="product-price">
+          <span class="product-price-current">${formatPrice(rp.price)}</span>
+          ${rp.old_price?`<span class="product-price-old">${formatPrice(rp.old_price)}</span>`:''}
+        </div>
+      </div>
+      <div class="product-card-footer">
+        <button class="wish-btn ${iw?'active':''}" onclick="showToast('${rp.name} added to wishlist')"><img class="inline-icon" src="images/icon-heart.svg" alt="Wishlist"></button>
+        <button class="btn btn-primary btn-sm" onclick="addToCart(${JSON.stringify(rp).replace(/"/g,'&quot;')})">Add to Cart</button>
+        <a href="product.html?id=${rp.id}" style="color:#bbb;font-size:14px"><img class="inline-icon" src="images/icon-search.svg" alt="View"></a>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function changeQty(d) {
+  qty = Math.max(1, qty + d);
+  document.getElementById('qtyDisplay').textContent = qty;
+}
+
+function doAddToCart() {
+  if(!currentProduct) return;
+  for(let i=0;i<qty;i++) addToCart(currentProduct);
+  openCartDrawer();
+}
+
+function goCheckout() {
+  if(!currentProduct) return;
+  addToCart(currentProduct);
+  location.href = 'cart.html';
+}
+
+function toggleWish() {
+  if(!currentProduct) return;
+  const idx = wishlist.indexOf(currentProduct.id);
+  if(idx > -1) { wishlist.splice(idx,1); showToast('Removed from wishlist'); }
+  else { wishlist.push(currentProduct.id); showToast('Added to wishlist!'); }
+  localStorage.setItem('dm_wishlist', JSON.stringify(wishlist));
+  const btn = document.getElementById('wishBtn');
+  if(btn) btn.style.color = wishlist.includes(currentProduct.id) ? 'var(--primary)' : '#ccc';
+}
+
+function switchTab(tab, el) {
+  ['desc','specs','reviews'].forEach(t => {
+    document.getElementById('tab-'+t).style.display = t===tab ? 'block' : 'none';
+  });
+  document.querySelectorAll('.tab-btn').forEach(b => {
+    b.style.color = 'var(--gray)';
+    b.style.borderBottomColor = 'transparent';
+    b.style.fontWeight = '600';
+  });
+  if(el) { el.style.color='var(--primary)'; el.style.borderBottomColor='var(--primary)'; el.style.fontWeight='700'; }
+}
+
+function openCartDrawer() {
+  Cart.load(); Cart.render();
+  document.getElementById('cartDrawer').classList.add('open');
+  document.getElementById('pageOverlay').classList.add('show');
+}
+function closeCartDrawer() {
+  document.getElementById('cartDrawer').classList.remove('open');
+  document.getElementById('pageOverlay').classList.remove('show');
+}
+
+document.addEventListener('DOMContentLoaded', () => { renderProduct(); updateCartBadge(); });
+</script>
+</body>
+</html>
